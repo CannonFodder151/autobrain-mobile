@@ -163,10 +163,13 @@ EDIT="$BASE/edits/$edit_id"
 req -m 600 -X POST "$UPLOAD_BASE/edits/$edit_id/bundles?uploadType=media" "${AUTH[@]}" \
   -H "Content-Type: application/octet-stream" --data-binary "@$AAB"
 if [[ "$HTTP_CODE" == "200" ]]; then
-  version_code="$(jq -r '.versionCode' <<<"$HTTP_BODY")"
-  [[ -n "$version_code" && "$version_code" != "null" ]] || { echo "::error::bundle upload returned no versionCode"; exit 1; }
-  echo "uploaded $AAB -> versionCode $version_code"
-  upload_noop=false
+    version_code="$(jq -r '.versionCode' <<<"$HTTP_BODY")"
+    [[ -n "$version_code" && "$version_code" != "null" ]] || { echo "::error::bundle upload returned no versionCode"; exit 1; }
+    echo "uploaded $AAB -> versionCode $version_code"
+    if [[ -n "${GITHUB_OUTPUT:-}" ]]; then
+      echo "version_code=$version_code" >> "$GITHUB_OUTPUT"
+    fi
+    upload_noop=false
 elif grep -q "has already been used" <<<"$HTTP_BODY"; then
   # Idempotent re-run: the same versionCode was already uploaded to Play
   # Console. Derive versionCode from RELEASE_VERSION if not passed explicitly.
