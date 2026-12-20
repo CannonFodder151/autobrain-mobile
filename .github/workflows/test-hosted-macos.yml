@@ -2,6 +2,8 @@ name: Test Hosted macOS Runner (AUT-1054)
 
 on:
   workflow_dispatch:
+  push:
+    branches: [fix/aut-1054-hosted-macos-runner]
 
 permissions:
   contents: read
