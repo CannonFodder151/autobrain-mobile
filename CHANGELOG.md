@@ -11,6 +11,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+## [0.3.333] - 2026-12-20
+
 ### Fixed (AUT-1465)
 - chore(deploy): bump demo/default compose digest pins to the clean 0.3.331 images (backend 0bece3ed, ai 1c17d8e8, demo frontend 1236e1c5, default frontend d9784f38) — removes the broken 0.3.327 digest pin that caused the default.autobrainservice.app crash loop
 
