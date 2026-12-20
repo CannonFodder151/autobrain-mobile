@@ -8,6 +8,7 @@ import '../../core/download.dart';
 import '../../core/models.dart';
 import '../../widgets/stale_hint.dart';
 import 'service_form_screen.dart';
+import 'service_plan_screen.dart';
 import 'service_prediction_screen.dart';
 
 class ServiceListScreen extends StatefulWidget {
@@ -156,6 +157,21 @@ class _ServiceListScreenState extends State<ServiceListScreen> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
+          FloatingActionButton.small(
+            heroTag: 'plan',
+            onPressed: () async {
+              await Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (_) =>
+                      ServicePlanScreen(vehicleId: widget.vehicleId),
+                ),
+              );
+              _load();
+            },
+            child: const Icon(Icons.event_note),
+            tooltip: 'Service plan',
+          ),
+          const SizedBox(height: 12),
           FloatingActionButton.small(
             heroTag: 'predict',
             onPressed: () => Navigator.of(context).push(
