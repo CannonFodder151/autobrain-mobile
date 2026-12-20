@@ -11,6 +11,27 @@ Format follows [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+## [0.3.331] - 2026-12-20
+
+### Fixed (AUT-1087)
+- fix(ci): pin MinIO to `elestio/minio@sha256:25348a25...` (official image layout; elestio rebuild of MinIO RELEASE.2025-09-07T16-13-09Z built 2025-10-15) — upstream `minio/minio` Docker Hub images are gone and `quay.io/minio/minio` requires auth, breaking the Security pin guard and Portainer deploys
+- fix(ci): detect auto-bump by HEAD change in `build-shop.yml` (AUT-296) so Shop image builds skip cleanly when there are no unreleased changes instead of failing PR creation
+
+## [0.3.330] - 2026-12-20
+
+### Fixed (AUT-1088)
+- fix(ci): respect CI `DATABASE_URL` in `backend/tests/conftest.py` (normalize to asyncpg, fall back to localhost:5432 instead of hardcoding 172.22.0.1:5433), fixing backend test connection failures
+
+## [0.3.329] - 2026-12-20
+
+### Fixed (AUT-1466)
+- fix(backend): bump redis-py 5.2.1 -> 6.4.0 to satisfy Celery/kombu Redis transport requirement (>=6.1.0) and eliminate VersionMismatch crash on Default
+
+## [0.3.328] - 2026-12-20
+
+### Fixed (AUT-1451)
+- fix(ci): resolve merge conflict markers in `backend/tests/test_car_check_ai.py` and `backend/app/services/passkey.py` introduced by PR #1441 merge, which caused backend CI tests to fail with SyntaxError
+
 ## [0.3.327] - 2026-11-28
 
 ### Fixed (AUT-1091)
