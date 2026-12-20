@@ -11,6 +11,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+## [0.3.336] - 2026-12-20
+
+### Fixed (AUT-1552)
+- fix(hosted): switch MinIO pin to arm64-capable `pgsty/minio` mirror — `elestio/minio`'s arm64 manifest ships amd64 binaries (`Exec format error` on the aarch64 Oracle VM), which left MinIO unhealthy and backend/frontend/dongle stuck in `created`
+
 ## [0.3.335] - 2026-12-20
 
 ### Fixed (AUT-1552)
