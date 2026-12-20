@@ -11,6 +11,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+### Added (AUT-1656)
+- feat(mobile): explainable service plan view with heuristic confidence labels, structured basis/rationale, diagnostic disclaimer, safety guidance, and add-to-schedule
+
 ## [0.3.336] - 2026-12-20
 
 ### Fixed (AUT-1552)
