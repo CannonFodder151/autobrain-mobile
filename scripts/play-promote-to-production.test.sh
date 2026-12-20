@@ -74,8 +74,8 @@ class H(BaseHTTPRequestHandler):
             if eid not in app["edits"]: return self._json(400,{"error":{"code":400,"message":"This Edit has been deleted.","status":"FAILED_PRECONDITION"}})
             body=self._body(); rel=body.get("releases")
             if not isinstance(rel,list) or not rel: return self._json(400,{"error":{"code":400,"message":"releases must be a non-empty array","status":"INVALID_ARGUMENT"}})
-            vc=rel[0].get("versionCodes",[]); st=rel[0].get("status","completed"); uf=rel[0].get("userFraction")
-            rec("track-put %s %s status=%s uf=%s"%(eid,track,st,uf))
+            vc=rel[0].get("versionCodes",[]); st=rel[0].get("status","completed"); uf=rel[0].get("userFraction"); ct=rel[0].get("countryTargeting")
+            rec("track-put %s %s status=%s uf=%s ct=%s"%(eid,track,st,uf,ct))
             app["tracks"].setdefault(track,[]).append({"versionCodes":vc,"status":st,"userFraction":uf})
             return self._json(200,{"track":track,"releases":rel})
         self._json(404,{"error":{"code":404}})
@@ -94,6 +94,7 @@ grep -q "pre-flight OK" <<<"$out" || fail "preflight failed"
 grep -q "production release OK" <<<"$out" || fail "production commit failed"
 grep -q "staged rollout" <<<"$out" || fail "expected staged rollout message (AUT-322)"
 grep -q 'track-put .* status=inProgress uf=0.1' "$LOG" || fail "expected inProgress+userFraction=0.1 (AUT-322): $(grep track-put "$LOG")"
+grep -q "ct={'includeRestOfWorld': True}" "$LOG" || fail "expected rest-of-world countryTargeting on release: $(grep track-put "$LOG")"
 grep -q "commit" "$LOG" || fail "no commit recorded"
 grep -q "insert killed previous open edit" "$LOG" && fail "two edits open (AUT-952 regression)"
 echo "OK promote-to-production staged"
@@ -165,8 +166,8 @@ class H(BaseHTTPRequestHandler):
             if eid not in app["edits"]: return self._json(400,{"error":{"code":400,"message":"This Edit has been deleted.","status":"FAILED_PRECONDITION"}})
             body=self._body(); rel=body.get("releases")
             if not isinstance(rel,list) or not rel: return self._json(400,{"error":{"code":400,"message":"releases must be a non-empty array","status":"INVALID_ARGUMENT"}})
-            vc=rel[0].get("versionCodes",[]); st=rel[0].get("status","completed"); uf=rel[0].get("userFraction")
-            rec("track-put %s %s status=%s uf=%s"%(eid,track,st,uf))
+            vc=rel[0].get("versionCodes",[]); st=rel[0].get("status","completed"); uf=rel[0].get("userFraction"); ct=rel[0].get("countryTargeting")
+            rec("track-put %s %s status=%s uf=%s ct=%s"%(eid,track,st,uf,ct))
             app["tracks"].setdefault(track,[]).append({"versionCodes":vc,"status":st,"userFraction":uf})
             return self._json(200,{"track":track,"releases":rel})
         self._json(404,{"error":{"code":404}})
@@ -184,6 +185,7 @@ grep -q "pre-flight OK: versionCode 888 present on 'alpha'" <<<"$out" || fail "c
 grep -q "production release OK" <<<"$out" || fail "production commit failed"
 grep -q "staged rollout" <<<"$out" || fail "expected staged rollout message (AUT-322)"
 grep -q 'track-put .* status=inProgress uf=0.1' "$LOG" || fail "expected inProgress+userFraction=0.1 (AUT-322)"
+grep -q "ct={'includeRestOfWorld': True}" "$LOG" || fail "expected rest-of-world countryTargeting on release"
 echo "OK promote-to-production caller-supplied + activeArtifacts"
 
 echo "ALL SCENARIOS PASSED"
