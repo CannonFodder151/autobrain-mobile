@@ -1,6 +1,6 @@
 name: Test iOS Runner
 
-# AUT-1054: liveness + toolchain probe for the GitHub-hosted macos-15 runner.
+# AUT-1054: liveness + toolchain probe for the GitHub-hosted macos-26 runner.
 # Replaces the offline self-hosted iMac probe. Dispatch-only (no secrets).
 on:
   workflow_dispatch:
