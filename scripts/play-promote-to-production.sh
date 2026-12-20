@@ -189,6 +189,10 @@ req -m 60 "$BASE/tracks/$TARGET_TRACK/releases" "${AUTH[@]}"
 [[ "$HTTP_CODE" == "200" ]] || die_http "tracks.get ($TARGET_TRACK)" 200
 all_vcs="$(extract_all_version_codes <<<"$HTTP_BODY")"
 live_vc="$(jq -r '[.releases[]? | select(.status=="completed" or .status=="inProgress")] | .[].versionCodes[]? // .[].activeArtifacts[]?.versionCode // .[].releaseCodes[]? | select(. != null) | last' <<<"$HTTP_BODY" 2>/dev/null || echo "")"
+# AUT-1516: Play rejects the FIRST release on a track if it is staged
+# (HTTP 400 "The first release on a track cannot be staged"). Force a
+# completed (100%) rollout until the target track has a live release.
+has_live_release="$(jq -r '[.releases[]? | select(.status=="completed" or .status=="inProgress" or .releaseLifecycleState=="completed" or .releaseLifecycleState=="inProgress")] | length > 0' <<<"$HTTP_BODY" 2>/dev/null || echo false)"
 if [[ -n "$live_vc" && "$live_vc" != "$VERSION_CODE" ]]; then
   echo "::warning::production currently has versionCode $live_vc live; promoting $VERSION_CODE will replace it"
 fi
@@ -202,6 +206,10 @@ edit_id="$(jq -r '.id' <<<"$HTTP_BODY")"
 EDIT="$BASE/edits/$edit_id"
 
 # 6. Promote to production (staged rollout by default, AUT-322)
+if [[ "$has_live_release" != "true" ]]; then
+  echo "no live release on '$TARGET_TRACK' — first release must be completed (100%)"
+  ROLLOUT_FRACTION="1"
+fi
 STATUS="inProgress"
 UF=""
 if python3 - "$ROLLOUT_FRACTION" <<'PY'

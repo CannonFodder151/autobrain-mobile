@@ -92,12 +92,11 @@ out="$(bash "$SCRIPT" 2>&1)" || { echo "FAIL: $out"; exit 1; }
 grep -q "resolved versionCode 999 from 'alpha'" <<<"$out" || fail "versionCode resolution failed"
 grep -q "pre-flight OK" <<<"$out" || fail "preflight failed"
 grep -q "production release OK" <<<"$out" || fail "production commit failed"
-grep -q "staged rollout" <<<"$out" || fail "expected staged rollout message (AUT-322)"
-grep -q 'track-put .* status=inProgress uf=0.1' "$LOG" || fail "expected inProgress+userFraction=0.1 (AUT-322): $(grep track-put "$LOG")"
-grep -q "ct={'includeRestOfWorld': True}" "$LOG" || fail "expected rest-of-world countryTargeting on release: $(grep track-put "$LOG")"
+grep -q "fully rolled out (100%)" <<<"$out" || fail "expected completed rollout message for first release (AUT-1516)"
+grep -q 'track-put .* status=completed uf=None ct=None' "$LOG" || fail "expected completed first release without userFraction/countryTargeting (AUT-1516): $(grep track-put "$LOG")"
 grep -q "commit" "$LOG" || fail "no commit recorded"
 grep -q "insert killed previous open edit" "$LOG" && fail "two edits open (AUT-952 regression)"
-echo "OK promote-to-production staged"
+echo "OK promote-to-production first release completed"
 
 echo "== scenario 2: AUT-415 caller-supplied versionCode + activeArtifacts shape =="
 # Mock returns activeArtifacts shape instead of versionCodes; caller
@@ -114,7 +113,7 @@ from urllib.parse import urlparse
 port = int(sys.argv[1]); calls = sys.argv[2]
 app = {
   "package":"com.autobrainservice.app",
-  "tracks":{"alpha":[{"activeArtifacts":[{"versionCode":888}],"status":"completed","name":"alpha-888"}],"production":[]},
+  "tracks":{"alpha":[{"activeArtifacts":[{"versionCode":888}],"status":"completed","name":"alpha-888"}],"production":[{"versionCodes":[777],"status":"completed"}]},
   "edits":{},"n":0}
 with open(calls,"w") as f: f.write("start\n")
 def rec(m):
