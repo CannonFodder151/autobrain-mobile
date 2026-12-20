@@ -29,7 +29,7 @@ void main() async {
     ChangeNotifierProvider(
       create: (_) => AuthState(),
       child: bootError
-          ? const MisconfiguredBackendScreen()
+          ? const MaterialApp(home: MisconfiguredBackendScreen())
           : const AutoBrainApp(),
     ),
   );
