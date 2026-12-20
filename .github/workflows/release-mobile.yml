@@ -525,7 +525,11 @@ jobs:
         env:
           GOOGLE_PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON }}
           RELEASE_VERSION: ${{ env.RELEASE_VERSION }}
-          PLAY_ROLLOUT_FRACTION: "1"
+          # Play rejects countryTargeting on completed releases, but a fresh
+          # production track with no Console country config rejects completed
+          # releases without it. Staged (inProgress) accepts countryTargeting,
+          # so start at 10% and advance via re-dispatch / Play Console.
+          PLAY_ROLLOUT_FRACTION: "0.1"
         run: |
           set -euo pipefail
           export PLAY_RELEASE_NOTES="${{ steps.semver-check.outputs.semver }} — autoBrain ${{ env.RELEASE_VERSION }}"
