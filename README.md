@@ -118,16 +118,16 @@ release.
 
 ## iOS runner (GitHub-hosted macOS)
 
-AUT-1054: iOS builds run on GitHub-hosted `macos-15` (arm64, Xcode + iOS SDK +
+AUT-1054: iOS builds run on GitHub-hosted `macos-26` (arm64, Xcode 26.6 / iOS 26.5 SDK +
 CocoaPods preinstalled; Flutter installed by `subosito/flutter-action@v2`).
 The old self-hosted iMac (`Nathans-iMac-Pro`, offline since Oct) is retired.
 Hosted macOS is free here because the repo is public.
 
 - No runner to provision, patch, or reboot. The image is refreshed by GitHub;
-  `macos-15` currently ships Xcode 16.4 / iOS 18.5 SDK.
+  `macos-26` currently ships Xcode 26.6 / iOS 26.5 SDK; `macos-15` (Xcode 16.4) is rejected by App Store Connect (iOS 26 SDK minimum).
 - `release-ios.yml` is still `workflow_dispatch` only (signing secrets).
 - Verify the runner: dispatch **Test iOS Runner** (`test-runner.yml`).
-- If `macos-15` is deprecated, bump the label in `release-ios.yml` and
+- If `macos-26` is deprecated, bump the label in `release-ios.yml` and
   `test-runner.yml` to the current `macos-*` image and re-run the probe.
 - Runner billing failures show as 0-step jobs; **CI Billing Monitor** alerts on
   them. Because the repo is public, standard hosted runners should never bill.
