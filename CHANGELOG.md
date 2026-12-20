@@ -11,6 +11,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+### Added (AUT-461)
+- feat(mobile): PHEV dual-source dashboard — combined kWh/100km + L/100km → unified $/100km metrics, unified charge/fuel/trip timeline, AI mode-switch recommendations, and CSV export (share-sheet on mobile, browser download on web). PHEV and Electricity tiles on home for eligible vehicles; consumes AUT-459 `/vehicles/{id}/phev/*` and `/electricity` APIs.
+
 ## [0.3.335] - 2026-12-20
 
 ### Fixed (AUT-1552)

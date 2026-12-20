@@ -57,6 +57,7 @@ class _VehicleTimelineScreenState extends State<VehicleTimelineScreen> {
   IconData _icon(String type) => switch (type) {
         'service' => Icons.build,
         'fuel' => Icons.local_gas_station,
+        'charge' => Icons.ev_station,
         'mod' => Icons.tune,
         'diagnostic' => Icons.medical_services,
         _ => Icons.event,
