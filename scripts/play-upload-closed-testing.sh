@@ -91,9 +91,11 @@ PRIVKEY="$(jq -r '.private_key' <<<"$SA")"
 API_BASE="${PLAY_API_BASE:-https://androidpublisher.googleapis.com}"
 BASE="$API_BASE/androidpublisher/v3/applications/$PACKAGE"
 UPLOAD_BASE="$API_BASE/upload/androidpublisher/v3/applications/$PACKAGE"
-# --retry-all-errors requires curl >= 7.71 (missing on older self-hosted runners);
-# plain --retry already covers transient HTTP 5xx/429 and network hiccups.
-CURL=(curl -sS --retry 3 --retry-delay 2 --connect-timeout 30)
+# Caveat: curl's own --retry can concatenate the bodies of multiple attempts
+# when stdout is captured, producing invalid JSON (Play 503 then 200 on
+# edits.insert broke the upload with a jq parse error). Retry explicitly here
+# and keep only the final attempt's body.
+CURL=(curl -sS --connect-timeout 30)
 CURL_NF=(curl -sS --connect-timeout 30)
 
 # req runs curl, prints the HTTP status + body, and returns the body on stdout.
@@ -102,10 +104,16 @@ HTTP_CODE="000"
 HTTP_BODY=""
 req() {
   local -a args=("$@")
-  local out code
-  out="$("${CURL[@]}" -w $'\n%{http_code}' "${args[@]}" 2>&1)"
-  HTTP_CODE="$(tail -n1 <<<"$out")"
-  HTTP_BODY="$(sed '$d' <<<"$out")"
+  local out code attempt
+  for attempt in 1 2 3; do
+    out="$("${CURL[@]}" -w $'\n%{http_code}' "${args[@]}" 2>&1 || true)"
+    HTTP_CODE="$(tail -n1 <<<"$out")"
+    HTTP_BODY="$(sed '$d' <<<"$out")"
+    if [[ ! "$HTTP_CODE" =~ ^(000|429|5[0-9][0-9])$ ]] || (( attempt == 3 )); then
+      break
+    fi
+    sleep 2
+  done
   printf '   HTTP %s: %s\n' "$HTTP_CODE" "$(head -c 300 <<<"$HTTP_BODY" | tr '\n' ' ')" >&2
 }
 

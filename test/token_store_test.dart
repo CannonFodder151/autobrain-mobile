@@ -34,7 +34,7 @@ void main() {
     expect(await store.read(), (null, null, null));
   });
 
-  test('migrates legacy SharedPreferences session into secure storage', () async {
+  test('reads legacy SharedPreferences session, clears prefs, flags reauth', () async {
     SharedPreferences.setMockInitialValues({
       'auth_token': 'legacy-jwt',
       'auth_role': 'demo',
@@ -42,9 +42,10 @@ void main() {
     });
 
     expect(await store.read(), ('legacy-jwt', null, 'demo'));
+    expect(await store.needsReauth(), isTrue);
 
-    expect(secure['auth_token'], 'legacy-jwt');
-    expect(secure['auth_role'], 'demo');
+    expect(secure['auth_token'], isNull);
+    expect(secure['auth_role'], isNull);
     final prefs = await SharedPreferences.getInstance();
     expect(prefs.containsKey('auth_token'), isFalse);
     expect(prefs.containsKey('auth_role'), isFalse);

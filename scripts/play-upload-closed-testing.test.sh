@@ -44,6 +44,7 @@ app = {
     "noop_upload": False,
     "noop_version_code": 254,
     "noop_track_state": "completed",
+    "flaky_insert_once": False,
   }
 with open(calls, "w") as f:
     f.write("start\n")
@@ -136,6 +137,14 @@ class H(BaseHTTPRequestHandler):
             app["tracks"]["alpha"] = [{"versionCodes": ["254"], "status": "completed", "name": "alpha-254"}]
             rec("mock mode noop-upload")
             return self._json(200, {"mode": "noop-upload"})
+        if p.path == "/__mock__/flaky-insert":
+            app["block_completed_once"] = False
+            app["rollout_block"] = False
+            app["noop_upload"] = False
+            app["flaky_insert_once"] = True
+            app["tracks"]["alpha"] = []
+            rec("mock mode flaky-insert")
+            return self._json(200, {"mode": "flaky-insert"})
         if p.path == "/__mock__/noop-upload-draft":
             # AUT-415: bundle upload returns 403 "already used", track has the
             # versionCode but only as draft (needs commit to complete).
@@ -149,6 +158,10 @@ class H(BaseHTTPRequestHandler):
             return self._json(200, {"mode": "noop-upload-draft"})
         m = re.match(r"^/androidpublisher/v3/applications/[^/]+/edits$", p.path)
         if m:
+            if app.get("flaky_insert_once"):
+                app["flaky_insert_once"] = False
+                rec("insert edit -> 503 transient")
+                return self._json(503, {"error": {"code": 503, "message": "The service is currently unavailable.", "status": "UNAVAILABLE"}})
             # AUT-952 semantics: a second insert while one edit is open
             # silently deletes the previous one.
             if app["edits"]:
@@ -307,6 +320,16 @@ grep -q "bundle upload skipped: versionCode 254 already present in Play Console"
 grep -q "closed testing (alpha) release OK: versionCode 254" <<<"$out6" || fail "final success line missing"
 grep -qE "track-put.*alpha" "$LOG" || fail "track PUT did not happen on the non-committed path"
 grep -qE "commit edit-" "$LOG" || fail "commit did not happen on the non-committed path"
+echo "OK"
+
+echo "== scenario 7: transient 503 on edits.insert -> retry with clean body =="
+mock_mode flaky-insert
+: > "$LOG"
+out7="$(bash "$SCRIPT" "$AAB" 2>&1)" || fail "scenario 7 failed: $out7"
+grep -q "insert edit -> 503 transient" "$LOG" || fail "mock never returned the transient 503"
+grep -q "uploaded $AAB -> versionCode 999" <<<"$out7" || fail "upload did not recover after 503"
+grep -q "closed testing (alpha) release OK" <<<"$out7" || fail "final success line missing"
+grep -q "insert killed previous open edit" "$LOG" && fail "two edits were open simultaneously (AUT-952 regression)"
 echo "OK"
 
 echo "ALL SCENARIOS PASSED"
