@@ -224,7 +224,11 @@ if [[ -n "$NOTES" ]]; then
   notes_json="$(jq -n --arg t "$NOTES" '[{"language":"en-US","text":$t}]')"
   release="$release,\"releaseNotes\":$notes_json"
 fi
-release="$release}]}"
+# Play rejects commits with "Release in track targeting no countries" when the
+# release carries no country targeting (first API promotion on a fresh
+# production track). Include rest-of-world targeting on the release itself.
+release="$release,\"countryTargeting\":{\"includeRestOfWorld\":true}}]}"
+
 req -m 60 -X PUT "$EDIT/tracks/$TARGET_TRACK" "${AUTH[@]}" \
   -H "Content-Type: application/json" -d "$release"
 [[ "$HTTP_CODE" == "200" ]] || die_http "tracks.update ($TARGET_TRACK)" 200
