@@ -9,7 +9,7 @@ name: Mobile Release (.ipa)
 # absent, the archive step provisions from the portal instead (AUT-4355).
 # .ipa is uploaded to TestFlight (beta lane) or App Store Connect (release lane).
 #
-# AUT-1054: GitHub-hosted macos-15 (arm64, Xcode 16.4, iOS 18.5 SDK, CocoaPods).
+# AUT-1054: GitHub-hosted macos-26 (arm64, Xcode 26.6, iOS 26.5 SDK, CocoaPods).
 # The repo is public, so standard hosted macOS runners are free — no self-hosted
 # iMac needed. Ephemeral runner also means signing material never persists.
 # Rule 3 and rule 4 of scripts/check-workflow-runner-isolation.sh still hold:
@@ -44,7 +44,7 @@ permissions:
 
 jobs:
   ios-release:
-    runs-on: macos-15
+    runs-on: macos-26
     env:
       IOS_BUNDLE_ID: com.autobrain.autobrain
       # Both lanes use app-store: the team only holds an iPhone Distribution cert

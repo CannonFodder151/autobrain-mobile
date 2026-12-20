@@ -118,7 +118,7 @@ release.
 
 ## iOS runner (GitHub-hosted macOS)
 
-AUT-1054: iOS builds run on GitHub-hosted `macos-15` (arm64, Xcode + iOS SDK +
+AUT-1054: iOS builds run on GitHub-hosted `macos-26` (arm64, Xcode 26.6 / iOS 26.5 SDK +
 CocoaPods preinstalled; Flutter installed by `subosito/flutter-action@v2`).
 The old self-hosted iMac (`Nathans-iMac-Pro`, offline since Oct) is retired.
 Hosted macOS is free here because the repo is public.
