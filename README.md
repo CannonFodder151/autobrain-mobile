@@ -116,34 +116,23 @@ The mobile app versions independently from the web app. `scripts/bump-version.sh
 in `autobrain` accepts `--mobile` to bump this repo's `pubspec.yaml` alongside a
 release.
 
-## macOS self-hosted runner (Nathans-iMac-Pro)
+## iOS runner (GitHub-hosted macOS)
 
-The iOS runner is a persistent host with no Homebrew and only the
-CommandLineTools Ruby 2.6, whose SDK is missing `ruby/config.h` — enough to
-break any `gem install` that has to build a native extension. The toolchain is
-provisioned instead into the runner user's own `$HOME`, with no sudo and no
-system paths touched:
+AUT-1054: iOS builds run on GitHub-hosted `macos-15` (arm64, Xcode + iOS SDK +
+CocoaPods preinstalled; Flutter installed by `subosito/flutter-action@v2`).
+The old self-hosted iMac (`Nathans-iMac-Pro`, offline since Oct) is retired.
+Hosted macOS is free here because the repo is public.
 
-```bash
-# on the runner, as the service user (nathan), or via the
-# "Provision macOS runner toolchain (fastlane)" workflow_dispatch
-bash scripts/macos/provision-runner.sh
-```
+- No runner to provision, patch, or reboot. The image is refreshed by GitHub;
+  `macos-15` currently ships Xcode 16.4 / iOS 18.5 SDK.
+- `release-ios.yml` is still `workflow_dispatch` only (signing secrets).
+- Verify the runner: dispatch **Test iOS Runner** (`test-runner.yml`).
+- If `macos-15` is deprecated, bump the label in `release-ios.yml` and
+  `test-runner.yml` to the current `macos-*` image and re-run the probe.
+- Runner billing failures show as 0-step jobs; **CI Billing Monitor** alerts on
+  them. Because the repo is public, standard hosted runners should never bill.
 
-That builds Ruby via rbenv under `~/.rbenv`, installs fastlane into
-`~/.gem`, and writes `~/.autobrain-toolchain.env`. Actions steps run
-`/bin/bash -e` with a launchd-inherited `PATH` and never read `~/.zshrc`, so
-any step that needs Ruby or fastlane must source the env file:
+The old self-hosted provisioning script (`scripts/macos/provision-runner.sh`,
+`install-fastlane.yml`) is kept only for reference; `release-ios.yml` uses
+`xcodebuild` directly and does not need fastlane.
 
-```yaml
-- name: Use the provisioned toolchain
-  run: |
-    . scripts/macos/toolchain-env.sh
-    fastlane --version
-```
-
-Homebrew itself is not installed: its installer needs `sudo`, and the runner
-user has no passwordless sudo. `provision-runner.sh` installs it automatically
-once NOPASSWD sudo is granted, and prints the exact one-line command if not.
-Both paths are idempotent, so the runner can be reimaged and re-provisioned
-with a single workflow dispatch.
