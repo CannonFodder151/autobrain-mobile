@@ -38,14 +38,17 @@ class _ServicePlanScreenState extends State<ServicePlanScreen> {
       final api = context.read<AuthState>().api;
       final data =
           await api.get('/vehicles/${widget.vehicleId}/service-plan') as Map<String, dynamic>;
+      if (!mounted) return;
       setState(() => _plan = ServicePlan.fromJson(data));
     } on ApiException catch (e) {
+      if (!mounted) return;
       if (e.statusCode == 404) {
         setState(() => _unavailable = true);
       } else {
         setState(() => _error = '$e');
       }
     } catch (e) {
+      if (!mounted) return;
       setState(() => _error = '$e');
     } finally {
       if (mounted) setState(() => _loading = false);
