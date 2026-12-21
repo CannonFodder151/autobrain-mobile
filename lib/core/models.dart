@@ -21,6 +21,7 @@ part 'models/part.dart';
 part 'models/receipt.dart';
 part 'models/valuation.dart';
 part 'models/analytics.dart';
+part 'models/insights_pack.dart';
 part 'models/timeline.dart';
 part 'models/electricity.dart';
 part 'models/shop_mechanic.dart';

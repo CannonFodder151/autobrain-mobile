@@ -26,6 +26,7 @@ import '../services/service_list_screen.dart';
 import '../settings/license_screen.dart';
 import '../settings/settings_screen.dart';
 import '../valuation/valuation_screen.dart';
+import '../insights/ownership_insights_screen.dart';
 import '../vehicles/vehicle_list_screen.dart';
 import '../vehicles/vehicle_timeline_screen.dart';
 import '../servo_spy/servo_spy_screen.dart';
@@ -454,6 +455,17 @@ class _FeatureGrid extends StatelessWidget {
       children: [
         for (final f in items)
           _FeatureTile(feature: f),
+        InsightsEntry(
+          vehicleId: vehicle.id,
+          builder: (_) => _FeatureTile(
+            feature: _Feature(
+              'Ownership Insights',
+              Icons.insights,
+              const Color(0xFF6366F1),
+              OwnershipInsightsScreen(vehicleId: vehicle.id),
+            ),
+          ),
+        ),
       ],
     );
   }

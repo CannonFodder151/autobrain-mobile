@@ -5,6 +5,7 @@ import '../../core/auth_state.dart';
 import '../../core/connectivity_service.dart';
 import '../../core/models.dart';
 import '../../widgets/stale_hint.dart';
+import '../insights/ownership_insights_screen.dart';
 
 class AnalyticsScreen extends StatefulWidget {
   const AnalyticsScreen({super.key, required this.vehicleId});
@@ -69,6 +70,40 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
         child: ListView(
                     padding: const EdgeInsets.all(16),
                     children: [
+                      InsightsEntry(
+                        vehicleId: widget.vehicleId,
+                        builder: (context) => Card(
+                          color: Theme.of(context).colorScheme.secondaryContainer,
+                          child: ListTile(
+                            onTap: () => Navigator.of(context).push(
+                              MaterialPageRoute(
+                                builder: (_) => OwnershipInsightsScreen(
+                                    vehicleId: widget.vehicleId),
+                              ),
+                            ),
+                            leading: Icon(Icons.insights,
+                                color: Theme.of(context)
+                                    .colorScheme
+                                    .onSecondaryContainer),
+                            title: Text('Ownership Insights',
+                                style: TextStyle(
+                                    color: Theme.of(context)
+                                        .colorScheme
+                                        .onSecondaryContainer,
+                                    fontWeight: FontWeight.w700)),
+                            subtitle: Text('Readiness, valuation, trends and TCO',
+                                style: TextStyle(
+                                    color: Theme.of(context)
+                                        .colorScheme
+                                        .onSecondaryContainer)),
+                            trailing: Icon(Icons.chevron_right,
+                                color: Theme.of(context)
+                                    .colorScheme
+                                    .onSecondaryContainer),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 12),
                       StaleHint(
                         isStale: _stale,
                         isOffline: !ConnectivityService.instance.isOnline,
