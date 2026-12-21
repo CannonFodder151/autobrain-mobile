@@ -73,6 +73,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/).
 ### Fixed (AUT-5460)
 - fix(nginx): a customer's first login attempt could return `429 Too many failed login attempts` instead of `401` — behind Cloudflare, nginx's `$remote_addr` is the Cloudflare **edge** IP, so the `X-Real-IP` header the frontend proxy set was the edge IP and every visitor on that edge node shared one `login:fail:ip:<edge>` bucket (`LOGIN_MAX_ATTEMPTS=5`, `LOGIN_WINDOW_SECONDS=3h`). Five failed logins by *anyone* locked out *everyone* behind that edge for three hours, which is why the report looked intermittent (the shared bucket refills). `docker/frontend/nginx.conf` and `docker/frontend/nginx-proxy.conf` now enable nginx's realip module (`real_ip_header CF-Connecting-IP` + `set_real_ip_from` for Cloudflare's published edge ranges), so the `X-Real-IP` they already send carries the real visitor. Deliberately **no** backend change: `client_ip()` keeps trusting only the proxy-set `X-Real-IP` and the socket peer, never a client-supplied `CF-Connecting-IP` / `X-Forwarded-For`, so the AUT-303 spoof bypass stays closed — `set_real_ip_from` is the trust boundary, and a request arriving from outside a Cloudflare range is never rewritten. Adds `backend/tests/test_aut5460_cf_real_ip.py`, which pins every edge range in both configs, the `/api` proxy header that forwards the rewritten address, and the AUT-303 behaviour of `client_ip()`.
 
+## [0.3.325] - 2026-12-21
+
+### Fixed (AUT-322)
+- fix(mobile): `release-mobile.yml` `promote_to_production` now performs a **staged production rollout** (default 10%, `userFraction`/`inProgress`) via `scripts/play-promote-to-production.sh`; advance to 50%/100% by re-dispatching with `PLAY_ROLLOUT_FRACTION` or Play Console. Previously the step committed a full production rollout (`status=completed`).
+
 ## [0.3.311] - 2026-10-04
 
 ### Changed (AUT-5532)
