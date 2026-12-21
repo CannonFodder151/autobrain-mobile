@@ -30,4 +30,4 @@ Share builds, issues, and posts with other enthusiasts.
 Offline mode
 Data is cached to SQLite so screens work without a connection.
 
-AutoBrain is available as a native app for Android and iOS. Privacy policy: https://autobrainservice.app/privacy (placeholder — publish and replace before submitting to Play Console).
+AutoBrain is available as a native app for Android and iOS. Privacy policy: https://autobrainservice.app/privacy.html
