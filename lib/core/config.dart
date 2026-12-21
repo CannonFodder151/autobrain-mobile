@@ -93,6 +93,14 @@ class AppConfig {
   /// it off and keep the external browser purchase path (AUT-610).
   static const bool storeBuild = bool.fromEnvironment('MOBILE_STORE_BUILD');
 
+  /// Whether the Household feature (multi-vehicle household grouping, member
+  /// roles owner/viewer, and the household aggregate dashboard) is enabled.
+  /// Compile-time build flag (default off) so the feature stays hidden until
+  /// the backend endpoints are live and it is safe to expose. Gated the same
+  /// way as [storeBuild] via `--dart-define=HOUSEHOLDS_ENABLED=true`.
+  static const bool householdsEnabled =
+      bool.fromEnvironment('HOUSEHOLDS_ENABLED', defaultValue: false);
+
   /// Loads a saved server selection (called once at startup).
   static Future<void> load() async {
     // Web and desktop always use the compiled base URL — no picker.

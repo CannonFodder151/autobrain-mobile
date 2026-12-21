@@ -5,6 +5,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/api_client.dart';
 import '../../core/auth_state.dart';
+import '../../core/config.dart';
 import '../../core/connectivity_service.dart';
 import '../../core/models.dart';
 import '../../widgets/responsive.dart';
@@ -16,6 +17,7 @@ import '../analytics/analytics_screen.dart';
 import '../../community_garage/community_garage_screen.dart';
 import '../diagnostics/diagnostics_screen.dart';
 import '../fuel/fuel_screen.dart';
+import '../households/household_list_screen.dart';
 import '../logbook/logbook_screen.dart';
 import '../mods/mods_screen.dart';
 import '../notifications/notifications_screen.dart';
@@ -175,6 +177,10 @@ class _HomeScreenState extends State<HomeScreen> {
                   Navigator.of(context).push(
                     MaterialPageRoute(builder: (_) => const LicenseScreen()),
                   );
+                case 'households':
+                  Navigator.of(context).push(
+                    MaterialPageRoute(builder: (_) => const HouseholdListScreen()),
+                  );
                 case 'admin':
                   Navigator.of(context).push(
                     MaterialPageRoute(builder: (_) => const AdminScreen()),
@@ -191,6 +197,8 @@ class _HomeScreenState extends State<HomeScreen> {
                 const PopupMenuItem(value: 'download', child: Text('Get the mobile app')),
               if (auth.licenseEnabled)
                 const PopupMenuItem(value: 'license', child: Text('License')),
+              if (AppConfig.householdsEnabled)
+                const PopupMenuItem(value: 'households', child: Text('Households')),
               if (auth.isAdmin)
                 const PopupMenuItem(value: 'admin', child: Text('User administration')),
               if (!auth.isAdmin && auth.licenseEnabled)

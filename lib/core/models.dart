@@ -8,6 +8,7 @@ library models;
 import 'dart:convert';
 
 part 'models/fuel_history.dart';
+part 'models/household.dart';
 part 'models/vehicle.dart';
 part 'models/service.dart';
 part 'models/service_plan.dart';
