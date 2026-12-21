@@ -67,6 +67,7 @@ class AuthState extends ChangeNotifier {
   bool _darkMode = true;
   bool _signupEnabled = true;
   bool _licenseEnabled = false;
+  bool _householdsEnabled = false;
   bool _freeAccount = false;
   bool _updateAvailable = false;
   String? _latestVersion;
@@ -89,6 +90,10 @@ class AuthState extends ChangeNotifier {
   /// Whether the licence/upgrade feature is enabled on this server
   /// (LICENSE_ENABLED env var; on for hosted, off for demo/default).
   bool get licenseEnabled => _licenseEnabled;
+  /// Whether the server has HOUSEHOLDS_ENABLED on. When false the mobile app
+  /// hides all household entry points (PRD §A8). Defaults false so the UI is
+  /// hidden until the API reports the flag is on.
+  bool get householdsEnabled => _householdsEnabled;
   /// Latest known mobile release (the release advertised by this server
   /// from /auth/config).
   String? get latestVersion => _latestVersion;
@@ -136,6 +141,7 @@ class AuthState extends ChangeNotifier {
       final data = await _anonymous().get('/auth/config') as Map<String, dynamic>;
       _signupEnabled = data['signup_enabled'] != false;
       _licenseEnabled = data['license_enabled'] == true;
+      _householdsEnabled = data['households_enabled'] == true;
       final serverVersion = data['app_version'] as String?;
       if (serverVersion != null && serverVersion.isNotEmpty) {
         _latestVersion = serverVersion;
@@ -205,9 +211,10 @@ class AuthState extends ChangeNotifier {
     _role = null;
     _userId = null;
     _client = null;
-    _signupEnabled = true;
-    _licenseEnabled = false;
-    _freeAccount = false;
+      _signupEnabled = true;
+      _licenseEnabled = false;
+      _householdsEnabled = false;
+      _freeAccount = false;
     _updateAvailable = false;
     _latestVersion = null;
     _installedVersion = null;
