@@ -15,6 +15,7 @@ part 'models/fuel.dart';
 part 'models/diagnostic.dart';
 part 'models/trip.dart';
 part 'models/obd.dart';
+part 'models/coverage.dart';
 part 'models/modification.dart';
 part 'models/part.dart';
 part 'models/receipt.dart';

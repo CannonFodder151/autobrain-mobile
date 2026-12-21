@@ -11,8 +11,28 @@ Format follows [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
-### Added (AUT-1656)
-- feat(mobile): explainable service plan view with heuristic confidence labels, structured basis/rationale, diagnostic disclaimer, safety guidance, and add-to-schedule
+## [0.3.340] - 2026-12-21
+
+### Fixed (AUT-1703)
+- fix(sync): wire service_plan.dart into shared frontend models.dart so the mobile sync part-directive guard passes (autobrain#1674)
+
+## [0.3.339] - 2026-12-20
+
+### Fixed (AUT-856)
+- fix(ci): add pytest-cov to AI requirements for health score coverage gate
+
+## [0.3.338] - 2026-12-20
+
+### Added (AUT-1652)
+- feat(mobile): honest coverage badge with generic/enhanced/limited states, plain-language tier explanations, explicit limited reason codes + safe next steps, and store-safe copy driven by server-provided `coverageVersion`
+
+### Added (AUT-1654)
+- feat(service-plan): explainable per-vehicle service-plan API with structured basis/rationale, heuristic confidence, diagnostic safety handling, server-side telemetry, and default-off `SERVICE_PLAN_ENABLED` rollout flag (AUT-400 Phase 0)
+
+## [0.3.337] - 2026-12-20
+
+### Added (AUT-1649)
+- feat(coverage): publish versioned coverage registry v1 (`GET /api/v1/coverage/matrix`, generic-only with explicit `enhanced: none`) and `enhanced_coverage_enabled` feature flag default OFF for AUT-401 Phase 0
 
 ## [0.3.336] - 2026-12-20
 

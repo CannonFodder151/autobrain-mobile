@@ -9,6 +9,7 @@ import '../../services/dongle/dongle_ble.dart';
 import '../../services/dongle/dongle_relay.dart';
 import '../../services/dongle/dongle_settings.dart';
 import '../../services/obd/obd_trip_monitor.dart';
+import '../../widgets/coverage_badge.dart';
 import '../diagnostics/add_diagnostic_screen.dart';
 import '../settings/dongle_wifi_panel.dart';
 
@@ -41,6 +42,7 @@ class _ObdScreenState extends State<ObdScreen> {
   DongleConfig _dongleCfg =
       const DongleConfig(enabled: false, ssid: '', pass: '');
   String? _vin;
+  CoverageInfo? _coverage;
 
   @override
   void initState() {
@@ -53,15 +55,41 @@ class _ObdScreenState extends State<ObdScreen> {
     final api = context.read<AuthState>().api;
     setState(() => _loading = true);
     try {
-      final settings =
-          await api.get('/vehicles/${widget.vehicleId}/obd/settings')
-              as Map<String, dynamic>;
-      final codes =
-          await api.get('/vehicles/${widget.vehicleId}/obd/codes') as List;
+      final settingsRaw =
+          await api.get('/vehicles/${widget.vehicleId}/obd/settings');
+      final settings = settingsRaw as Map<String, dynamic>;
+      final codesRaw =
+          await api.get('/vehicles/${widget.vehicleId}/obd/codes');
+      final codes = codesRaw is List
+          ? codesRaw
+          : (codesRaw is Map && codesRaw['codes'] is List
+              ? codesRaw['codes'] as List
+              : const []);
       final vehicle = await api.get('/vehicles/${widget.vehicleId}')
           as Map<String, dynamic>;
       final bleId = await DongleSettings.loadBleId();
       final dongleCfg = await DongleSettings.load();
+      Object? coverageRaw;
+      try {
+        coverageRaw =
+            await api.get('/vehicles/${widget.vehicleId}/obd/coverage');
+      } catch (e) {
+        // Older backends may not expose the coverage endpoint yet — keep the
+        // existing generic flow rather than inferring a tier client-side.
+        debugPrint('ObdScreen coverage fetch failed: ${e.runtimeType}: $e');
+      }
+      var coverage = CoverageInfo.fromPayload(coverageRaw) ??
+          CoverageInfo.fromPayload(codesRaw) ??
+          CoverageInfo.fromPayload(settingsRaw) ??
+          CoverageInfo.fromPayload(vehicle);
+      if (coverage == null) {
+        try {
+          final matrix = await api.get('/coverage/matrix');
+          coverage = CoverageInfo.fromMatrix(matrix);
+        } catch (e) {
+          debugPrint('ObdScreen matrix fetch failed: ${e.runtimeType}: $e');
+        }
+      }
       if (!mounted) return;
       setState(() {
         _enabled = (settings['enabled'] as bool?) ?? false;
@@ -72,6 +100,7 @@ class _ObdScreenState extends State<ObdScreen> {
         _vin = vehicle['vin'] as String?;
         _bleId = bleId;
         _dongleCfg = dongleCfg;
+        _coverage = coverage ?? _coverage;
       });
       _monitor.arm(widget.vehicleId);
       // AUT-1573: auto-connect on open — silent best-effort sync.
@@ -322,21 +351,28 @@ class _ObdScreenState extends State<ObdScreen> {
   Future<int> _saveDeviceCodes(String dtcText) async {
     final api = context.read<AuthState>().api;
     final known = _codes.map((c) => c.code).toSet();
-    var saved = 0;
+    final incoming = <String>[];
     for (final line in dtcText.split('\n')) {
       final code = line.trim().toUpperCase();
-      if (code.isEmpty || known.contains(code)) continue;
-      known.add(code);
-      try {
-        await api.post('/vehicles/${widget.vehicleId}/obd/codes',
-            {'code': code, 'source': 'obd'});
-        saved++;
-      } catch (e) {
-        debugPrint('ObdScreen._saveDeviceCodes($code) failed: '
-            '${e.runtimeType}: $e');
+      if (code.isEmpty || known.contains(code) || incoming.contains(code)) {
+        continue;
       }
+      incoming.add(code);
     }
-    return saved;
+    if (incoming.isEmpty) return 0;
+    try {
+      final response = await api.post(
+          '/vehicles/${widget.vehicleId}/obd/codes/read',
+          {'codes': incoming});
+      final coverage = CoverageInfo.fromPayload(response);
+      if (coverage != null && mounted) {
+        setState(() => _coverage = coverage);
+      }
+      return incoming.length;
+    } catch (e) {
+      debugPrint('ObdScreen._saveDeviceCodes failed: ${e.runtimeType}: $e');
+      return 0;
+    }
   }
 
   /// First-time pairing: scan, let the user confirm WHICH dongle (AUT-966
@@ -502,6 +538,10 @@ class _ObdScreenState extends State<ObdScreen> {
                         ),
                       ),
                       if (_syncing) const LinearProgressIndicator(),
+                      if (_coverage != null) ...[
+                        const SizedBox(height: 8),
+                        CoverageNotice(coverage: _coverage!),
+                      ],
                       const SizedBox(height: 8),
                       const Card(
                         child: ListTile(
