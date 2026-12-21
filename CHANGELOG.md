@@ -11,6 +11,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+## [0.3.343] - 2026-12-21
+
+### Added (AUT-1662)
+- feat(backend): service history exports now include record ID/status/completed/created timestamps, next-due fields, AI prediction rationale, item breakdown, `generated_at` + `schema_version` metadata, and a ZIP `manifest.json` with file list/timestamps; emits `service_history_exported` telemetry without VIN/PII
+
 ## [0.3.342] - 2026-12-21
 
 ### Fixed (AUT-738)
