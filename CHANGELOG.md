@@ -11,6 +11,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+### Added (AUT-405 / AUT-1674)
+- feat(insights): add Ownership Insights Pack backend API (`GET /api/v1/vehicles/{id}/insights-pack`) with deterministic resale readiness, valuation drivers/trend status, TCO parity with `/analytics`, cached market freshness, canonical disclaimer, PDF export, `INSIGHTS_PACK_ENABLED` gate (default off) and view/export structured telemetry
+
 ## [0.3.343] - 2026-12-21
 
 ### Added (AUT-1662)
@@ -48,6 +51,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/).
 
 ### Added (AUT-1649)
 - feat(coverage): publish versioned coverage registry v1 (`GET /api/v1/coverage/matrix`, generic-only with explicit `enhanced: none`) and `enhanced_coverage_enabled` feature flag default OFF for AUT-401 Phase 0
+
 
 ## [0.3.336] - 2026-12-20
 

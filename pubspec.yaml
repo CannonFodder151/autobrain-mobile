@@ -1,7 +1,7 @@
 name: autobrain
 description: AI-powered car enthusiast companion.
 publish_to: 'none'
-version: 0.3.343+298
+version: 0.3.343+299
 
 environment:
   sdk: '>=3.3.0 <4.0.0'
