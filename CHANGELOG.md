@@ -11,6 +11,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+### Added (AUT-404)
+- feat(mobile): household multi-vehicle support — `HOUSEHOLDS_ENABLED` compile-time flag (default off), household invite/accept flow, owner/viewer role views, aggregate household vehicles dashboard, and a privacy-safe export bundle (JSON, share sheet only). Gated until backend household endpoints are live.
+
 ## [0.3.343] - 2026-12-21
 
 ### Added (AUT-1662)

@@ -1,8 +1,11 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/auth_state.dart';
 import '../../core/config.dart';
+import '../../core/download.dart';
 import '../../core/household_api.dart';
 import '../../core/models.dart';
 import '../../widgets/responsive.dart';
@@ -23,6 +26,45 @@ class _HouseholdDashboardScreenState extends State<HouseholdDashboardScreen> {
   Map<String, dynamic> _data = const {};
   bool _loading = true;
   String? _error;
+
+  /// Privacy-safe export of the household dashboard bundle.
+  ///
+  /// Serialises only data already visible to the current member (household
+  /// metadata, member roster, vehicle summary) into a single JSON file with a
+  /// generated timestamp. No VIN, PII, or backend-only fields are added beyond
+  /// what the dashboard already renders. Downloads via the platform share
+  /// sheet so nothing is written to a predictable location.
+  Future<void> _export() async {
+    final now = DateTime.now().toUtc();
+    final bundle = {
+      'exported_at': now.toIso8601String(),
+      'household': {
+        'id': widget.household.id,
+        'name': widget.household.name,
+        'owner_id': widget.household.ownerId,
+      },
+      'members': (_data['members'] is List ? _data['members'] as List : const []),
+      'vehicles': _vehicles(),
+      'member_count': _memberCount(),
+      'vehicle_count': _vehicles().length,
+    };
+    final bytes = utf8.encode(const JsonEncoder.withIndent('  ').convert(bundle));
+    final name = 'household_${widget.household.id}_export_${now.toIso8601String().replaceAll(RegExp(r'[:\-.]'), '')}.json';
+    try {
+      await downloadBytes(name, bytes);
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Exported $name')),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Export failed: $e')),
+        );
+      }
+    }
+  }
 
   @override
   void initState() {
@@ -75,7 +117,16 @@ class _HouseholdDashboardScreenState extends State<HouseholdDashboardScreen> {
     final isDesktop = context.isDesktop;
     final vehicles = _vehicles();
     return Scaffold(
-      appBar: AppBar(title: Text('${widget.household.name} — Dashboard')),
+      appBar: AppBar(
+        title: Text('${widget.household.name} — Dashboard'),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.download),
+            tooltip: 'Export household bundle',
+            onPressed: _loading ? null : _export,
+          ),
+        ],
+      ),
       body: CenteredMaxWidth(
         child: _loading
             ? const Center(child: CircularProgressIndicator())
