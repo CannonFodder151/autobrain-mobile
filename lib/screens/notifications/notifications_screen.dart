@@ -27,9 +27,11 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
   int _dueKm = 500;
   int _fuelGapKm = 0;
   int _regoDays = 0;
+  int _repeatDays = 0;
   final _webhook = TextEditingController();
   final _daysCtrl = TextEditingController();
   final _kmCtrl = TextEditingController();
+  final _repeatCtrl = TextEditingController();
   final _fuelCtrl = TextEditingController();
   final _regoCtrl = TextEditingController();
 
@@ -44,6 +46,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     _webhook.dispose();
     _daysCtrl.dispose();
     _kmCtrl.dispose();
+    _repeatCtrl.dispose();
     _fuelCtrl.dispose();
     _regoCtrl.dispose();
     super.dispose();
@@ -66,11 +69,13 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
         _discord = p['discord_enabled'] as bool? ?? false;
         _dueDays = (p['service_due_days'] as num?)?.toInt() ?? 7;
         _dueKm = (p['service_due_km'] as num?)?.toInt() ?? 500;
+        _repeatDays = (p['service_reminder_repeat_days'] as num?)?.toInt() ?? 0;
         _fuelGapKm = (p['fuel_gap_km'] as num?)?.toInt() ?? 0;
         _regoDays = (p['rego_expiry_days'] as num?)?.toInt() ?? 0;
         _webhook.text = (p['discord_webhook_url'] as String?) ?? '';
         _daysCtrl.text = '$_dueDays';
         _kmCtrl.text = '$_dueKm';
+        _repeatCtrl.text = '$_repeatDays';
         _fuelCtrl.text = _fuelGapKm > 0 ? '$_fuelGapKm' : '';
         _regoCtrl.text = _regoDays > 0 ? '$_regoDays' : '';
         _loading = false;
@@ -91,12 +96,18 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
       _error = null;
     });
     try {
+      final repeatDays = int.tryParse(_repeatCtrl.text.trim()) ?? 0;
+      if (repeatDays < 0 || repeatDays > 90) {
+        throw Exception(
+            'Repeat interval must be between 0 and 90 days.');
+      }
       final body = {
         'push_enabled': _push,
         'email_enabled': _email,
         'discord_enabled': _discord,
         'service_due_days': int.tryParse(_daysCtrl.text) ?? 7,
         'service_due_km': int.tryParse(_kmCtrl.text) ?? 500,
+        'service_reminder_repeat_days': repeatDays,
         'fuel_gap_km': int.tryParse(_fuelCtrl.text) ?? 0,
         'rego_expiry_days': int.tryParse(_regoCtrl.text) ?? 0,
         'discord_webhook_url': _webhook.text.trim().isEmpty
@@ -191,6 +202,23 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                             decoration: const InputDecoration(
                               labelText: 'Alert X km before due (0 = off)',
                             ),
+                          ),
+                          const SizedBox(height: 12),
+                          TextField(
+                            key: const Key('repeat-days'),
+                            controller: _repeatCtrl,
+                            keyboardType: TextInputType.number,
+                            decoration: const InputDecoration(
+                              labelText:
+                                  'Repeat service-due alert every X days (0 = once)',
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            '0 sends the alert once per service cycle. '
+                            'Above 0, keep re-alerting every X days while the '
+                            'vehicle is still due. Allowed range 0-90 days.',
+                            style: Theme.of(context).textTheme.bodySmall,
                           ),
                           const SizedBox(height: 12),
                           TextField(

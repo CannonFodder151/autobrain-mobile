@@ -11,12 +11,22 @@ Format follows [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
-## [0.3.340] - 2026-12-21
+## [0.3.342] - 2026-12-21
 
-### Fixed (AUT-1703)
-- fix(sync): wire service_plan.dart into shared frontend models.dart so the mobile sync part-directive guard passes (autobrain#1674)
+### Fixed (AUT-738)
+- test: override `get_db` dependency and make `_override_user` sync so `test_advisor_upgrade_route_envelope` runs self-contained without a real database connection in CI
 
-## [0.3.339] - 2026-12-20
+### Added (AUT-1659)
+- feat(notifications): per-vehicle reminder cadence settings UI on the web notifications screen (`service_reminder_repeat_days`, 0..90, default 0 = once per service cycle) with helper copy and out-of-range validation
+
+## [0.3.341] - 2026-12-21
+
+### Added (AUT-1658)
+- feat(reminders): configurable per-vehicle reminder cadence (`service_reminder_repeat_days`, 0..90, default 0 = once per cycle) via Alembic migration `aut1658_reminder_cycle`
+
+### Fixed (AUT-1658)
+- fix(reminders): cycle-aware dedupe — `NotificationDelivery.cycle_key` keys alerts by kind + service/cycle so a new cycle re-alerts while preventing duplicates within a cycle; legacy NULL `cycle_key` rows keep one-shot semantics
+- fix(reminders): rego `today` UnboundLocalError — `today` initialized before all branches in `_check_pref` (rego branch now works when `service_due_days` disabled)
 
 ### Fixed (AUT-856)
 - fix(ci): add pytest-cov to AI requirements for health score coverage gate
