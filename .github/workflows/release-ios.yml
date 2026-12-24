@@ -9,7 +9,7 @@ name: Mobile Release (.ipa)
 # absent, the archive step provisions from the portal instead (AUT-4355).
 # .ipa is uploaded to TestFlight (beta lane) or App Store Connect (release lane).
 #
-# AUT-1054: GitHub-hosted macos-15 (arm64, Xcode 16, iOS 18 SDK, CocoaPods).
+# AUT-1054: GitHub-hosted macos-26 (arm64, Xcode 26, iOS 26 SDK, CocoaPods).
 # ITMS-90725: builds must use iOS 27 SDK (Xcode 27) from April 2027; macos-26
 # (Xcode 26.6 / iOS 26.5 SDK) is rejected for new uploads.
 # The repo is public, so standard hosted macOS runners are free — no self-hosted
@@ -46,7 +46,7 @@ permissions:
 
 jobs:
   ios-release:
-    runs-on: macos-15
+    runs-on: macos-26
     env:
       IOS_BUNDLE_ID: com.autobrain.autobrain
       # Both lanes use app-store: the team only holds an iPhone Distribution cert
