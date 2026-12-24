@@ -26,13 +26,13 @@ import '../services/service_list_screen.dart';
 import '../settings/license_screen.dart';
 import '../settings/settings_screen.dart';
 import '../valuation/valuation_screen.dart';
-import '../insights/ownership_insights_screen.dart';
 import '../vehicles/vehicle_list_screen.dart';
 import '../vehicles/vehicle_timeline_screen.dart';
 import '../servo_spy/servo_spy_screen.dart';
 import '../advisor/overview_screen.dart';
 import '../advisor/car_check_screen.dart';
 import '../fuel/petrol_price_map_screen.dart';
+import '../households/households_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -275,7 +275,10 @@ class _HomeScreenState extends State<HomeScreen> {
                         Center(
                           child: ConstrainedBox(
                             constraints: const BoxConstraints(maxWidth: 600),
-                            child: _FeatureGrid(vehicle: _selected!),
+                            child: _FeatureGrid(
+                              vehicle: _selected!,
+                              householdsEnabled: auth.householdsEnabled,
+                            ),
                           ),
                         ),
                       ],
@@ -396,13 +399,14 @@ class _HeroStat extends StatelessWidget {
 }
 
 class _FeatureGrid extends StatelessWidget {
-  const _FeatureGrid({required this.vehicle});
+  const _FeatureGrid({required this.vehicle, this.householdsEnabled = false});
   final Vehicle vehicle;
+  final bool householdsEnabled;
 
   @override
   Widget build(BuildContext context) {
     final isDesktop = context.isDesktop;
-    final items = [
+    final items = <_Feature>[
       _Feature('Timeline', Icons.timeline, const Color(0xFF0B6B6A),
           VehicleTimelineScreen(vehicleId: vehicle.id)),
       _Feature('Services', Icons.build, const Color(0xFF2563EB),
@@ -440,6 +444,9 @@ class _FeatureGrid extends StatelessWidget {
           PetrolPriceMapScreen(state: 'WA')),
       const _Feature('Community Garage', Icons.groups, Color(0xFF0D9488),
           CommunityGarageScreen()),
+      if (householdsEnabled)
+        _Feature('Households', Icons.house, const Color(0xFF7C3AED),
+            const HouseholdsScreen()),
     ];
     final width = MediaQuery.of(context).size.width;
     final cols = isDesktop
@@ -455,17 +462,6 @@ class _FeatureGrid extends StatelessWidget {
       children: [
         for (final f in items)
           _FeatureTile(feature: f),
-        InsightsEntry(
-          vehicleId: vehicle.id,
-          builder: (_) => _FeatureTile(
-            feature: _Feature(
-              'Ownership Insights',
-              Icons.insights,
-              const Color(0xFF6366F1),
-              OwnershipInsightsScreen(vehicleId: vehicle.id),
-            ),
-          ),
-        ),
       ],
     );
   }

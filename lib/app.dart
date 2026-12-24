@@ -15,6 +15,7 @@ import 'screens/auth/reset_password.dart';
 import 'screens/auth/server_setup_screen.dart';
 import 'screens/auth/signup_screen.dart';
 import 'screens/home/home_screen.dart';
+import 'screens/households/household_invite_screen.dart';
 import 'screens/settings/license_screen.dart';
 
 class AutoBrainApp extends StatefulWidget {
@@ -79,6 +80,20 @@ class AutoBrainApp extends StatefulWidget {
     }
   }
 
+  /// Parses `/household-invites/{id}/accept|deny` deep links from email
+  /// invites, returning the invite id. Returns null when the URL doesn't
+  /// match (PRD AUT-404 §7).
+  static String? householdInviteFromUrl() {
+    final segs = Uri.base.pathSegments;
+    if (segs.length == 3 &&
+        segs[0] == 'household-invites' &&
+        (segs[2] == 'accept' || segs[2] == 'deny') &&
+        segs[1].isNotEmpty) {
+      return segs[1];
+    }
+    return null;
+  }
+
   @override
   State<AutoBrainApp> createState() => _AutoBrainAppState();
 }
@@ -113,7 +128,10 @@ class _AutoBrainAppState extends State<AutoBrainApp> {
     } else if (shareToken != null) {
       home = ShareLinkView(token: shareToken);
     } else if (auth.isLoggedIn) {
-      if (AutoBrainApp.licenseRequested()) {
+      final inviteId = AutoBrainApp.householdInviteFromUrl();
+      if (inviteId != null) {
+        home = HouseholdInviteScreen(inviteId: inviteId);
+      } else if (AutoBrainApp.licenseRequested()) {
         home = const LicenseScreen();
       } else if (advisorTab != null) {
         home = _AdvisorDeepLink(tabIndex: advisorTab);

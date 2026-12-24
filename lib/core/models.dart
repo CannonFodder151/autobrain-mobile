@@ -26,3 +26,4 @@ part 'models/timeline.dart';
 part 'models/electricity.dart';
 part 'models/shop_mechanic.dart';
 part 'models/vass.dart';
+part 'models/household.dart';

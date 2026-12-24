@@ -8,6 +8,7 @@ import '../../core/models.dart';
 import '../../widgets/rego_status_badge.dart';
 import '../../widgets/responsive.dart';
 import '../../widgets/stale_hint.dart';
+import '../../widgets/household_shared_badge.dart';
 import 'add_vehicle_screen.dart';
 import 'edit_vehicle_screen.dart';
 import 'share_vehicle_screen.dart';
@@ -202,10 +203,14 @@ class _VehicleListScreenState extends State<VehicleListScreen> {
                                       onTap: v.isShared ? null : () => _edit(v),
                                       child: Row(
                                         children: [
-                                          Icon(v.isShared
-                                              ? Icons.group
-                                              : Icons.directions_car,
-                                              size: isDesktop ? 20 : null),
+                                          v.isShared
+                                              ? HouseholdSharedBadge(
+                                                  vehicleId: v.id,
+                                                )
+                                              : Icon(
+                                                  Icons.directions_car,
+                                                  size: isDesktop ? 20 : null,
+                                                ),
                                           SizedBox(width: isDesktop ? 8 : 12),
                                           Expanded(
                                             child: Column(
