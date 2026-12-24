@@ -1,0 +1,33 @@
+AutoBrain is an AI-powered car enthusiast companion for Android that helps you understand, maintain, and improve your vehicle.
+
+OBD-II diagnostics with AI-powered fault prediction
+Connect an OBD adapter to read live data, diagnose issues, and add findings to your vehicle's service history.
+
+Service history & per-vehicle tracking
+Log services, set reminders, and track each vehicle's timeline in one place.
+
+Fuel tracker with efficiency graphs
+Record fill-ups and monitor fuel consumption over time.
+
+Mods tracker & build sheet export
+Document modifications and export build sheets for your builds.
+
+Receipts OCR scan
+Scan receipts and apply costs to service or inventory records.
+
+Parts inventory & reorder suggestions
+Track parts and get reorder alerts.
+
+Valuation & resale value estimator
+Know what your car is worth.
+
+Analytics: spend, TCO & forecasts
+Insights into your cost of ownership.
+
+Community Garage
+Share builds, issues, and posts with other enthusiasts.
+
+Offline mode
+Data is cached to SQLite so screens work without a connection.
+
+AutoBrain is available as a native app for Android and iOS. Privacy policy: https://autobrainservice.app/privacy.html
