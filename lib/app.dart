@@ -144,6 +144,16 @@ class _AutoBrainAppState extends State<AutoBrainApp> {
       home = const LoginScreen();
     }
 
+    // Screenshot/QA affordance: force a specific home screen via ?screen=.
+    // On web `serverConfigured` is always true, so ServerSetupScreen is
+    // otherwise unreachable here. Used to capture App Store screenshots.
+    final forcedScreen = Uri.base.queryParameters['screen'];
+    if (forcedScreen == 'server-setup') {
+      home = const ServerSetupScreen();
+    } else if (forcedScreen == 'login') {
+      home = const LoginScreen();
+    }
+
     return MaterialApp(
       title: 'AutoBrain',
       debugShowCheckedModeBanner: false,

@@ -11,6 +11,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+## [0.3.347] - 2026-12-24
+
+### Fixed (AUT-328)
+- qa(aut-328): capture real Apple App Store screenshots across 5 device sizes (login + server-setup screens), verified non-placeholder
+
 ## [0.3.346] - 2026-12-24
 ### Added (AUT-6415)
 - feat(docker): merge dongle-server + backup GUI into backend container (AUT-6415)
