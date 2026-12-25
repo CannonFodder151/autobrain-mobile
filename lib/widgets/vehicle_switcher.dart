@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../core/models.dart';
-import '../core/active_vehicle_provider.dart';
+import '../../core/models.dart';
+import '../../core/active_vehicle_provider.dart';
 
 class VehicleSwitcher extends StatelessWidget {
   const VehicleSwitcher({super.key, this.onManage});
@@ -48,4 +48,4 @@ class VehicleSwitcher extends StatelessWidget {
     );
   }
 }
-
+"
