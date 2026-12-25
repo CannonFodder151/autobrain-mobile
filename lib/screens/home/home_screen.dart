@@ -33,6 +33,7 @@ import '../advisor/overview_screen.dart';
 import '../advisor/car_check_screen.dart';
 import '../fuel/petrol_price_map_screen.dart';
 import '../households/households_screen.dart';
+import '../store/merch_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -424,6 +425,8 @@ class _FeatureGrid extends StatelessWidget {
           ReceiptsScreen(vehicleId: vehicle.id)),
       _Feature('Parts', Icons.inventory_2, const Color(0xFF0891B2),
           PartsScreen(vehicle: vehicle)),
+      _Feature('Store', Icons.storefront, const Color(0xFF0EA5E9),
+          const MerchScreen()),
       _Feature('Valuation', Icons.sell, const Color(0xFF059669),
           ValuationScreen(vehicleId: vehicle.id)),
       const _Feature('Car Check', Icons.fact_check, Color(0xFF7C3AED),
