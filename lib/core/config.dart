@@ -93,6 +93,12 @@ class AppConfig {
   /// it off and keep the external browser purchase path (AUT-610).
   static const bool storeBuild = bool.fromEnvironment('MOBILE_STORE_BUILD');
 
+  /// Compile-time gate for the ownership insights pack (AUT-405 Phase 1).
+  /// Set via `--dart-define=INSIGHTS_PACK_ENABLED=true`. Defaults false so the
+  /// UI stays hidden until both the compile-time flag and the server flag are on.
+  static const bool insightsPackEnabled =
+      bool.fromEnvironment('INSIGHTS_PACK_ENABLED', defaultValue: false);
+
   /// Loads a saved server selection (called once at startup).
   static Future<void> load() async {
     // Web and desktop always use the compiled base URL — no picker.

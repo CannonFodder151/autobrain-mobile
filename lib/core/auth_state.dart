@@ -68,6 +68,7 @@ class AuthState extends ChangeNotifier {
   bool _signupEnabled = true;
   bool _licenseEnabled = false;
   bool _householdsEnabled = false;
+  bool _insightsPackEnabled = false;
   bool _freeAccount = false;
   bool _updateAvailable = false;
   String? _latestVersion;
@@ -94,6 +95,10 @@ class AuthState extends ChangeNotifier {
   /// hides all household entry points (PRD §A8). Defaults false so the UI is
   /// hidden until the API reports the flag is on.
   bool get householdsEnabled => _householdsEnabled;
+  /// Whether the ownership insights pack is enabled on this server
+  /// (INSIGHTS_PACK_ENABLED env var; on for hosted, off for demo/default).
+  bool get insightsPackEnabled =>
+      _insightsPackEnabled && AppConfig.insightsPackEnabled;
   /// Latest known mobile release (the release advertised by this server
   /// from /auth/config).
   String? get latestVersion => _latestVersion;
@@ -142,6 +147,7 @@ class AuthState extends ChangeNotifier {
       _signupEnabled = data['signup_enabled'] != false;
       _licenseEnabled = data['license_enabled'] == true;
       _householdsEnabled = data['households_enabled'] == true;
+      _insightsPackEnabled = data['insights_pack_enabled'] == true;
       final serverVersion = data['app_version'] as String?;
       if (serverVersion != null && serverVersion.isNotEmpty) {
         _latestVersion = serverVersion;
@@ -214,6 +220,7 @@ class AuthState extends ChangeNotifier {
       _signupEnabled = true;
       _licenseEnabled = false;
       _householdsEnabled = false;
+      _insightsPackEnabled = false;
       _freeAccount = false;
     _updateAvailable = false;
     _latestVersion = null;
