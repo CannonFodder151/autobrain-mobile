@@ -55,6 +55,7 @@ class SocialBuild {
     this.likedByMe = false,
     this.commentCount = 0,
     this.createdAt,
+    this.status = 'published',
   });
 
   final String id;
@@ -71,11 +72,18 @@ class SocialBuild {
   final bool likedByMe;
   final int commentCount;
   final DateTime? createdAt;
+  final String status;
 
+  bool get isPublished => status == 'published';
   bool get isRemote => origin == 'remote';
   bool get isDemo => origin == 'demo';
 
-  SocialBuild copyWith({bool? likedByMe, int? likeCount, int? commentCount}) =>
+  SocialBuild copyWith({
+    bool? likedByMe,
+    int? likeCount,
+    int? commentCount,
+    String? status,
+  }) =>
       SocialBuild(
         id: id,
         title: title,
@@ -91,6 +99,7 @@ class SocialBuild {
         likedByMe: likedByMe ?? this.likedByMe,
         commentCount: commentCount ?? this.commentCount,
         createdAt: createdAt,
+        status: status ?? this.status,
       );
 
   factory SocialBuild.fromJson(Map<String, dynamic> json) => SocialBuild(
@@ -111,6 +120,7 @@ class SocialBuild {
         commentCount: json['comment_count'] as int? ?? 0,
         createdAt:
             DateTime.tryParse(json['created_at'] as String? ?? '')?.toLocal(),
+        status: json['status'] as String? ?? 'published',
       );
 }
 

@@ -6,11 +6,14 @@ import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/api_client.dart';
 import '../../core/auth_state.dart';
+import '../../core/config.dart';
 import '../models.dart';
 import '../social_api.dart';
 import '../widgets/share_scope_picker.dart';
@@ -41,10 +44,14 @@ class _EditBuildScreenState extends State<EditBuildScreen> {
   final List<_PhotoEntry> _photos = [];
   late final ShareScopeState _scope;
   bool _saving = false;
+  late bool _published;
+  String? _shareLink;
+  bool _creatingLink = false;
 
   @override
   void initState() {
     super.initState();
+    _published = widget.build.isPublished;
     _title.text = widget.build.title ?? '';
     _caption.text = widget.build.caption ?? '';
     for (var i = 0; i < widget.build.photos.length; i++) {
@@ -160,8 +167,14 @@ class _EditBuildScreenState extends State<EditBuildScreen> {
         allowOdometer: _scope.allowOdometer,
         allowNotes: _scope.allowNotes,
       );
+      // Apply the publish/unpublish toggle when it differs from the loaded
+      // build (AUT-2155). updatePost already works on hidden builds, so the
+      // status change and field edits land in one save.
+      final saved = _published == widget.build.isPublished
+          ? updated
+          : await api.setBuildStatus(widget.build.id, _published);
       if (mounted) {
-        Navigator.of(context).pop(updated);
+        Navigator.of(context).pop(saved);
         ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(content: Text('Build updated.')));
       }
@@ -171,6 +184,44 @@ class _EditBuildScreenState extends State<EditBuildScreen> {
       _toast('Could not save: $e');
     }
     setState(() => _saving = false);
+  }
+
+  String _originBase() {
+    final base = AppConfig.apiBase;
+    return base.replaceFirst(RegExp(r'/api/v1/?$'), '');
+  }
+
+  Future<void> _createShareLink() async {
+    setState(() => _creatingLink = true);
+    try {
+      final link = await SocialApi(context.read<AuthState>().api)
+          .createShareLink(widget.build.id);
+      if (!mounted) return;
+      setState(() {
+        _shareLink = '${_originBase()}${link.url}';
+        _creatingLink = false;
+      });
+    } catch (e) {
+      if (mounted) setState(() => _creatingLink = false);
+      _toast('Could not create share link: $e');
+    }
+  }
+
+  Future<void> _copyLink() async {
+    final link = _shareLink;
+    if (link == null) return;
+    await Clipboard.setData(ClipboardData(text: link));
+    _toast('Link copied to clipboard');
+  }
+
+  Future<void> _openLink() async {
+    final link = _shareLink;
+    if (link == null) return;
+    final ok = await launchUrl(Uri.parse(link),
+        mode: LaunchMode.externalApplication);
+    if (!ok && mounted) {
+      _toast('Could not open the link');
+    }
   }
 
   void _toast(String message) {
@@ -222,8 +273,73 @@ class _EditBuildScreenState extends State<EditBuildScreen> {
           _photoEditor(),
           const SizedBox(height: 16),
           ShareScopePicker(scope: _scope, onChanged: () => setState(() {})),
+          const SizedBox(height: 16),
+          ListTile(
+            leading: const Icon(Icons.visibility),
+            title: const Text('Publish build'),
+            subtitle: Text(
+              'Visible in the Community Garage feed and shareable via link. '
+              'Hide to keep the build but remove it from the feed.',
+              style: TextStyle(
+                  fontSize: 12,
+                  color: Theme.of(context).colorScheme.onSurfaceVariant),
+            ),
+            trailing: Switch(
+              value: _published,
+              onChanged: (v) => setState(() => _published = v),
+            ),
+          ),
+          const Divider(height: 24),
+          _shareLinkSection(),
         ],
       ),
+    );
+  }
+
+  Widget _shareLinkSection() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text('Share link',
+            style: Theme.of(context).textTheme.titleSmall),
+        const SizedBox(height: 4),
+        Text('Anyone with the link can view this build.',
+            style: TextStyle(
+                fontSize: 12,
+                color: Theme.of(context).colorScheme.onSurfaceVariant)),
+        const SizedBox(height: 8),
+        OutlinedButton.icon(
+          onPressed: _published && !_creatingLink ? _createShareLink : null,
+          icon: _creatingLink
+              ? const SizedBox(
+                  width: 16,
+                  height: 16,
+                  child: CircularProgressIndicator(strokeWidth: 2))
+              : const Icon(Icons.link),
+          label: const Text('Create share link'),
+        ),
+        if (_shareLink != null) ...[
+          const SizedBox(height: 8),
+          SelectableText(_shareLink!,
+              style: const TextStyle(fontSize: 12)),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              OutlinedButton.icon(
+                onPressed: _copyLink,
+                icon: const Icon(Icons.copy),
+                label: const Text('Copy'),
+              ),
+              const SizedBox(width: 8),
+              OutlinedButton.icon(
+                onPressed: _openLink,
+                icon: const Icon(Icons.open_in_new),
+                label: const Text('Open'),
+              ),
+            ],
+          ),
+        ],
+      ],
     );
   }
 

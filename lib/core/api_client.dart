@@ -306,4 +306,11 @@ class ApiClient {
     }
     throw ApiException(response.statusCode, 'Export failed');
   }
+
+  /// Fetch the ownership insights pack for [vehicleId]. Throws [ApiException]
+  /// (including 404/403) when the pack feature is disabled on the server.
+  Future<Map<String, dynamic>> insightsPack(String vehicleId) async {
+    final data = await _send('GET', '/vehicles/$vehicleId/insights-pack');
+    return data as Map<String, dynamic>;
+  }
 }

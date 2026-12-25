@@ -105,6 +105,16 @@ class SocialApi {
     return SocialBuild.fromJson(data);
   }
 
+  /// Publish/unpublish a build (AUT-2155). `published` shows it in the feed
+  /// and enables a share link; `hidden` keeps it for the owner but removes it
+  /// from the feed. Author-only server-side.
+  Future<SocialBuild> setBuildStatus(String postId, bool published) async {
+    final data = await _api.patch('/social/posts/$postId', {
+      'status': published ? 'published' : 'hidden',
+    }) as Map<String, dynamic>;
+    return SocialBuild.fromJson(data);
+  }
+
   Future<SocialBuild> createPost({
     required String vehicleId,
     String? title,
