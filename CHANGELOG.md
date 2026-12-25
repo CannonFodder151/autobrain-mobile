@@ -11,6 +11,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+## [0.3.357] - 2026-12-25
+
+### Added (AUT-1034)
+- feat(security): add app-level security response headers middleware (HSTS, X-Content-Type-Options nosniff, X-Frame-Options DENY, Referrer-Policy no-referrer) (PR #2156)
+
 ## [0.3.356] - 2026-12-25
 
 ### Fixed (AUT-2081)
