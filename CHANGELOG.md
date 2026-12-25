@@ -11,8 +11,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
-### Added (AUT-334)
-- feat(mobile): App Store review prep — demo account guidance, review notes template, in-app account deletion (Settings → License → Delete account → delete-account.html), server-side IAP verification vs the App Store API, privacy policy URL (https://autobrainservice.app/privacy.html), Xcode Cloud `app-store.yml` lane; submission is human-gated (no auto `v*` tag / release dispatch)
+## [0.3.348] - 2026-12-25
+
+### Fixed (AUT-2093)
+- fix(alembic): unify migration heads into single head `m3rge09` (merge aut402_repair_hints + aut908_db_indexes), resolve repair_hints FK violation on fresh DB by validating authored_by/reviewed_by against users (AUT-2093)
 
 ## [0.3.347] - 2026-12-24
 

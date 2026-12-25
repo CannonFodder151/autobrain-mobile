@@ -12,7 +12,6 @@ import '../../services/obd/obd_trip_monitor.dart';
 import '../../widgets/coverage_badge.dart';
 import '../diagnostics/add_diagnostic_screen.dart';
 import '../settings/dongle_wifi_panel.dart';
-import 'adapter_wizard_screen.dart';
 
 String _errorText(Object e) => e is ApiException ? e.message : '$e';
 
@@ -521,21 +520,6 @@ class _ObdScreenState extends State<ObdScreen> {
                                       label: Text(_bleId == null
                                           ? 'Pair & sync'
                                           : 'Connect & sync now'),
-                                    ),
-                                    const SizedBox(width: 8),
-                                    FilledButton.tonalIcon(
-                                      onPressed: _syncing
-                                          ? null
-                                          : () => Navigator.of(context).push(
-                                                MaterialPageRoute(
-                                                  builder: (_) =>
-                                                      AdapterWizardScreen(
-                                                          vehicleId:
-                                                              widget.vehicleId),
-                                                ),
-                                              ),
-                                      icon: const Icon(Icons.auto_awesome),
-                                      label: const Text('Pairing wizard'),
                                     ),
                                     if (_bleId != null) ...[
                                       const SizedBox(width: 8),
