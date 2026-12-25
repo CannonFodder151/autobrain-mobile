@@ -41,6 +41,18 @@ test/                model unit tests
 web/                 Flutter web build config (mirrored into autobrain)
 ```
 
+## Environment variables & pinning
+
+API endpoints are compiled in via `--dart-define` (no runtime env file):
+- `API_BASE_URL` (default `http://localhost:8000/api/v1`)
+- `WS_BASE_URL` (default `ws://localhost:8000/ws`)
+- `CARTO_API_KEY` (optional, for maps)
+
+Pinned dependencies (do not bump without a reason/license):
+- `flutter_blue_plus: 1.32.8` (2.x is paid commercial) — see `pubspec.yaml`.
+- Play-locked package identity: `com.autobrainservice.app` (`namespace` + `applicationId` + `MainActivity.kt` package). See runbook.
+- Machine keystore signer SHA1 `F3:79:19:3F:F7:28:54:BE:46:01:6E:CB:FF:43:DC:15:DF:BF:FB:4C` (alias `autobrain`).
+
 ## Build
 
 Flutter SDK is required. Regenerate platform boilerplate (Android/iOS/Web
@@ -58,6 +70,14 @@ flutter build apk --release --dart-define=API_BASE_URL=https://host/api/v1 \
                    --dart-define=WS_BASE_URL=wss://host/ws
 flutter build ios --release --dart-define=API_BASE_URL=https://host/api/v1 \
                    --dart-define=WS_BASE_URL=wss://host/ws   # requires macOS + Xcode
+```
+
+Release `.aab` (Play artifact) — see runbook for full steps:
+
+```bash
+flutter build appbundle --release \
+  --dart-define=API_BASE_URL=https://hosted.autobrainservice.app/api/v1 \
+  --dart-define=WS_BASE_URL=wss://hosted.autobrainservice.app/ws
 ```
 
 ## Offline mode
@@ -115,6 +135,13 @@ nagging instead of going quiet. `DRY_RUN=1` prints instead of posting.
 The mobile app versions independently from the web app. `scripts/bump-version.sh`
 in `autobrain` accepts `--mobile` to bump this repo's `pubspec.yaml` alongside a
 release.
+
+## Docs & runbooks (autobrain repo)
+
+- API spec: `autobrain/docs/API-spec.md`
+- Mobile release runbook: `autobrain/docs/Engineering/mobile-release.md`
+- Mobile app split notes: `autobrain/docs/Engineering/mobile-app-split.md`
+- Shared changelog (single source for web + mobile): `autobrain/CHANGELOG.md` — mirrored into this repo on every sync; GitHub Releases here use it.
 
 ## iOS runner (GitHub-hosted macOS)
 
