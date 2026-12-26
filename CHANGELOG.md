@@ -8,8 +8,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/).
 > user-facing change ships with an entry here under `[Unreleased]` — see
 > `CONTRIBUTING.md` for the frontend-parity + changelog rules.
 
-
 ## [Unreleased]
+
+### Fixed (AUT-2379)
+- fix(tests): rebuild SQLite schema fresh in test_aut207_token_lifecycle and test_aut3447_passkey to avoid stale-file CI failures (PR #2287)
+
+## [0.3.363] - 2026-12-26
+
+### Added (AUT-2106)
+- feat(backend): cart + fitment lookup APIs (PR #2055)
 
 ## [0.3.362] - 2026-12-26
 
