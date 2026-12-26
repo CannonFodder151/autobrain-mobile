@@ -121,6 +121,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/).
 
 ### Fixed (AUT-328)
 - fix(frontend): wrap backend-unreachable screen in MaterialApp so a failed boot probe renders the retry UI instead of crashing with a null-check error
+
+### Fixed (AUT-2081)
+- fix(backend): resolve backend ai_fallbacks CI test collection failure by correcting estimate_value_fallback import and predict_service assertions (AUT-2081)
 - test(frontend): capture real App Store screenshots (login + signup) for 6.9/6.7/6.5/5.5 iPhone and 12.9 iPad sizes, with dimension/content verification script
 
 ### Fixed (AUT-3813)
