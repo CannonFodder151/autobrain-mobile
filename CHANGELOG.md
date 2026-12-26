@@ -8,7 +8,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/).
 > user-facing change ships with an entry here under `[Unreleased]` — see
 > `CONTRIBUTING.md` for the frontend-parity + changelog rules.
 
+
 ## [Unreleased]
+
+## [0.3.364] - 2026-12-26
 
 ### Fixed (AUT-2379)
 - fix(tests): rebuild SQLite schema fresh in test_aut207_token_lifecycle and test_aut3447_passkey to avoid stale-file CI failures (PR #2287)
