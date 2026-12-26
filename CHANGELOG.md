@@ -11,6 +11,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+## [0.3.362] - 2026-12-26
+
+### Added (AUT-1765)
+- test(backend): Fleet-Lite QA acceptance tests (AC1-AC6) for AUT-404 multi-vehicle management
+
+## [0.3.361] - 2026-12-26
+
+### Fixed (AUT-2362)
+- fix(alembic): merge alembic multiple heads into a single head by chaining h1o2u3s4e5h6o7l8d9 off both m3rge09 and aut2243_sel_vehicle (PR #2254, closes #2250)
+
 ## [0.3.360] - 2026-12-26
 
 ### Fixed (AUT-2254)
@@ -129,7 +139,6 @@ Format follows [Keep a Changelog](https://keepachangelog.com/).
 - ci: external synthetic monitor for default/demo/hosted health with Discord alerts
 
 ## [0.3.332] - 2026-12-20
-
 ### Fixed (AUT-328)
 - fix(frontend): wrap backend-unreachable screen in MaterialApp so a failed boot probe renders the retry UI instead of crashing with a null-check error
 

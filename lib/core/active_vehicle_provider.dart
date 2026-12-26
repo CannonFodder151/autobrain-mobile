@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../../core/models.dart';
-import '../../core/auth_state.dart';
+import '../core/models.dart';
+import '../core/auth_state.dart';
+import '../core/api_client.dart';
 
 class ActiveVehicleProvider extends ChangeNotifier {
   ActiveVehicleProvider({required this.auth});
@@ -45,11 +46,15 @@ class ActiveVehicleProvider extends ChangeNotifier {
     vehicles = vehicles.where((x) => x.id != v.id).toList();
     if (active?.id == v.id) {
       active = vehicles.isNotEmpty ? vehicles.first : null;
-      final prefs = await SharedPreferences.getInstance();
-      if (active != null) await prefs.setString(_key, active!.id);
-      else await prefs.remove(_key);
+      if (active != null) {
+        final prefs = await SharedPreferences.getInstance();
+        await prefs.setString(_key, active!.id);
+      } else {
+        final prefs = await SharedPreferences.getInstance();
+        await prefs.remove(_key);
+      }
     }
     notifyListeners();
   }
 }
-"
+
