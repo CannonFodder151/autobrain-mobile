@@ -11,6 +11,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+## [0.3.365] - 2026-12-26
+
+### Fixed (AUT-2437)
+- fix(backend): gate /ws/fleet/telemetry with authenticate_ws so unauthenticated WS clients are rejected with 4401 before accept (PR #2351, closes AUT-2437)
+
 ## [0.3.364] - 2026-12-26
 
 ### Fixed (AUT-2379)
